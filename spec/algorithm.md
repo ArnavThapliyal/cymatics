@@ -51,6 +51,8 @@ Parameters: `sensitivity s ∈ [0,1]` (default 0.5, higher = more plates), `dedu
    `env[k] == max(env[k-W .. k+W])` (window clamped to [0, K-1]) AND
    `env[k] >= mean(env[k-3W .. k+3W]) + delta` (window clamped).
    Strength of the candidate = `env[k]`.
+   Opening candidate: always add frame `k = 0` (t = 0) with strength 0 before step 3, so the first section
+   gets a plate (a real onset within `min_gap` of it replaces it, being stronger).
 3. Min-gap: walk candidates in time order; keep one if its time is ≥ `min_gap` after the last kept one;
    if it is closer and stronger than the last kept, it replaces it (ties keep the earlier).
 4. For each remaining candidate compute its plate params (§6) and its feature vector (§6.1).
@@ -58,11 +60,15 @@ Parameters: `sensitivity s ∈ [0,1]` (default 0.5, higher = more plates), `dedu
    (a) its `(m, n, a, b)` equals any already-kept plate's, or
    (b) cosine distance `1 - cos_sim(feature, kept_feature) < d` for ANY already-kept plate.
 5. If more than `max_plates` remain: keep the `max_plates` strongest (ties → earlier), then restore time order.
-6. Fallback: if 0 plates remain (silence, drone), use Mode B with N = 8 (no dedup).
+6. Fallback: if step 2 found no real onset peaks (only the opening candidate exists: silence, drone,
+   steady tone), use Mode B with N = 8 instead (no dedup).
 
 ## 6. Mapping a moment → plate params `(m, n, a, b)`
-Analysis spectrum at time `t`: `k0 = round(t * SR / HOP)` clamped to [0, K-1];
-`p[j] = mean(P[k][j] for k in max(0,k0-2) .. min(K-1,k0+2))`.
+Analysis spectrum at time `t`: `k0 = round(t * SR / HOP)` clamped to [0, K-1].
+- Mode B (count): centered window, `p[j] = mean(P[k][j] for k in max(0,k0-2) .. min(K-1,k0+2))`.
+- Mode A (auto): the window starts AFTER the onset (frames up to k0+1 straddle the change):
+  `p[j] = mean(P[k][j] for k in min(K-1,k0+2) .. min(K-1,k0+6))` (a frame reaches ±2 hops,
+  so k0+2 is the first frame clear of the change).
 
 Noise filtering: `ps = moving average of p over bins, centered width 5` (edges: average over existing bins).
 
@@ -74,11 +80,16 @@ Silence rule: if `sum(p) < 1e-6` → `(m, n, a, b) = (1, 2, 1.00, -1.00)` (featu
    `delta = 0.5 * (l[-1] - l[+1]) / (l[-1] - 2 l[0] + l[+1])`, `f0 = (jmax + delta) * SR / N_FFT`.
    Clamp `f0` to [40, 2000]. `m = 1 + round(9 * log(f0/40) / log(2000/40))` → m ∈ 1..10.
 2. **n — spectral centroid.** `c = sum(f_j * ps[j]) / sum(ps[j])` over bins with `30 <= f_j < 8000`.
-   Clamp to [100, 6000]. `n = 2 + round(10 * log(c/100) / log(6000/100))` → n ∈ 2..12.
+   If the denominator is 0, `c = 100`. Clamp to [100, 6000]. `n = 2 + round(10 * log(c/100) / log(6000/100))` → n ∈ 2..12.
    If `n == m`: `n = n + 1`, and if that exceeds 12, `n = m - 1`.
-3. **a, b — bass vs treble balance.** `r = (bass - treble) / (bass + treble + 1e-12)` ∈ [-1, 1].
-   `phi = -pi/4 + (3*pi/4) * (r + 1) / 2`;  `a = round2(cos(phi))`, `b = round2(sin(phi))`.
-   (r = -1 → a = -b: antisymmetric; r ≈ 0.33 → a = b: symmetric; r = 1 → pure `cos·cos` product.)
+3. **a, b — bass vs treble balance.** `bass`, `treble` per §3 computed on `p` (not `ps`).
+   Power ratios in music are heavily bass-skewed, so work in the log domain, centred on a typical mix:
+   `L = log((bass + 1e-12) / (treble + 1e-12))`, `r = tanh((L - 3) / 3)` ∈ (-1, 1).
+   `s = +1 if r >= 0 else -1`, `q = 1 - 0.65 * |r|` ∈ [0.35, 1].
+   `a = 1.00`, `b = round2(s * q)`.
+   (Never 0, so no plate degenerates to a plain `cos·cos` grid; balanced spectra give the classic
+   `a = ±b` figures, extreme spectra give softer, wavier ones; the sign flips between bass- and
+   treble-heavy moments.)
 
 ### 6.1 Feature vector (dedup only)
 `v_b = log(1 + E_b / (sum_b E_b + 1e-12) * 1000)` for the 8 bands of `p` (not `ps`).
@@ -109,6 +120,8 @@ Thickness and glow are given in pixels **at a 512 px cell** and scale linearly: 
 | `neon_resonance` | Neon Resonance  | `#00F0FF` | 0.15  | 2.0       | 6    |
 
 The customizer overrides `color`, `grain`, `thickness` (and `glow` in the CLI).
+Valid ranges: `color` = `#RRGGBB`, `0 <= grain <= 1`, `0.25 <= thickness <= 20`, `0 <= glow <= 40`;
+out-of-range values are an error (CLI exits 2 with a message; the web UI sliders cannot produce them).
 
 ## 9. Raster frame (PNG / canvas), size `cell × cell`, RGBA
 Background: fully transparent (alpha 0). Never draw anything else (no text, borders, backgrounds).
@@ -120,8 +133,9 @@ Background: fully transparent (alpha 0). Never draw anything else (no text, bord
    to its pixel: `A_grain = min(1, sum)`. RNG seeded with the frame index (1-based); PRNG may differ per
    implementation (Python: `numpy.random.default_rng(seed)`; JS: mulberry32(seed)).
 3. `A = max(A_line, A_grain)`. Pixel = `(color.rgb, round(255 * A))`.
-4. Glow (only if `G > 0`): blurred copy of the alpha channel, Gaussian blur radius `G`, multiplied by 0.8,
-   composited UNDER the frame (`A_out = A + A_glow*(1 - A)`), same colour. Still transparent elsewhere.
+4. Glow (only if `G > 0`): `A_glow = 0.8 * gaussian_blur(A, sigma = G/2)` computed on the float alpha
+   `A` (before quantising), and set to 0 where `A_glow < 0.02` (no faint haze across the plate).
+   Composite UNDER the frame: `A_out = A + A_glow * (1 - A)`, same colour. The glow is clipped to the cell.
 
 ## 10. Vector frame (SVG)
 1. Sample `f` at `S × S` grid points (`--svg-res`, default 256), point `(i, j)` at
@@ -136,6 +150,9 @@ Background: fully transparent (alpha 0). Never draw anything else (no text, bord
    `<feDisplacementMap in="SourceGraphic" in2="noise" scale="{round2(grain * T * 3)}" xChannelSelector="R" yChannelSelector="G"/>`
 5. Glow (only if `G > 0`): filter `glow` = `feGaussianBlur stdDeviation=G/2` merged under SourceGraphic
    (if grain also on, the glow filter's input is the grain result; use one combined filter `fx`).
+   Every filter uses `filterUnits="userSpaceOnUse" x="0" y="0" width="{cell}" height="{cell}"` (the cell:
+   same clipping as the PNG). In a sheet, filter ids get the frame index as a suffix (`fx-3`, `grain-3`)
+   so each frame keeps its own seed.
 6. Root: `<svg xmlns="http://www.w3.org/2000/svg" width="{cell}" height="{cell}" viewBox="0 0 {cell} {cell}">`.
    No `<rect>`, no `<text>`, no background.
 

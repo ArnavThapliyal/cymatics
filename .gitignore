@@ -19,3 +19,18 @@ logs/
 *.log
 tmp/
 .tmp/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# node
+node_modules/
+
+# generated output
+out/
+cli/out/
+cymatics_out/
