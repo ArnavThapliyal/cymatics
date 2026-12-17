@@ -1,0 +1,151 @@
+:root {
+  --bg: #0d0e10;
+  --panel: #15171a;
+  --panel-2: #1c1f23;
+  --line: #2a2e34;
+  --text: #e9e7e2;
+  --muted: #8d939b;
+  --accent: #e8d9b0;
+  --accent-ink: #15171a;
+  --warn: #f0b35a;
+  --focus: #7cc4ff;
+  --radius: 10px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+/* `hidden` must win over author display rules (.warning, .field, progress) */
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--accent); }
+h1, h2 { margin: 0; font-weight: 600; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink);
+  padding: 6px 10px; border-radius: 6px; z-index: 10; }
+.skip:focus { left: 8px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.top { padding: 20px 24px 8px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.top h1 { font-size: 20px; letter-spacing: 0.04em; }
+.tag { margin: 0; color: var(--muted); }
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 16px;
+  padding: 12px 24px 24px;
+  min-width: 0;
+}
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; padding: 12px 16px 16px; }
+  .top { padding: 16px 16px 4px; }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 4px 16px 16px;
+  align-self: start;
+}
+.group { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.group:last-child { border-bottom: 0; }
+.group h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; }
+
+.drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 18px 12px; border: 1px dashed #3a3f46; border-radius: var(--radius);
+  background: var(--panel-2); cursor: pointer; text-align: center; transition: border-color .15s, background .15s;
+}
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.drop.over, .drop:hover { border-color: var(--accent); background: #202328; }
+.drop-main { font-weight: 600; }
+.drop-sub { color: var(--muted); font-size: 12px; }
+.muted { color: var(--muted); margin: 8px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.field.row { flex-direction: row; align-items: center; justify-content: space-between; }
+.field label { display: flex; justify-content: space-between; color: var(--text); }
+.field output { color: var(--muted); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=color] {
+  width: 44px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer;
+}
+
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+.seg input, .presets input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { padding: 5px 14px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+.seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
+.seg input:focus-visible + label, .presets input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.presets { display: grid; gap: 6px; }
+.presets label {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--line);
+  border-radius: 8px; cursor: pointer; background: var(--panel-2);
+}
+.presets input:checked + label { border-color: var(--accent); }
+.sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #44494f; flex: none; }
+
+.stage { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.stage-bar { display: flex; align-items: center; gap: 12px; min-height: 24px; }
+.status { margin: 0; flex: 1; }
+progress { width: 180px; height: 6px; accent-color: var(--accent); }
+
+.warning {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between;
+  border: 1px solid #5a4624; background: #2a2116; color: var(--warn); border-radius: var(--radius); padding: 10px 12px;
+}
+.warning p { margin: 0; flex: 1 1 240px; }
+
+/* Dark checkerboard shows transparency; CSS only, never part of any export. */
+.preview {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 320px;
+  max-height: 80vh; /* main.js fits the sheet inside this (PREVIEW_VH) */
+  display: flex; /* children centre via margin:auto, which stays scroll-safe when they overflow */
+  overflow: auto;
+  padding: 12px;
+  background-color: #17191c;
+  background-image:
+    conic-gradient(#1f2226 25%, transparent 0 50%, #1f2226 0 75%, transparent 0);
+  background-size: 24px 24px;
+}
+/* Light checkerboard for dark line colours (e.g. Obsidian Ink). Preview only, never exported. */
+.preview.light {
+  background-color: #ecebe7;
+  background-image:
+    conic-gradient(#dcdbd6 25%, transparent 0 50%, #dcdbd6 0 75%, transparent 0);
+  border-color: #c9c8c3;
+}
+.preview.light .empty { color: #6b6f75; }
+.seg-sm label { padding: 3px 10px; font-size: 12px; }
+.preview canvas { display: block; margin: auto; flex: none; max-width: 100%; height: auto; }
+.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); margin: 0; pointer-events: none; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  font: inherit; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 8px;
+  padding: 9px 14px; cursor: pointer; font-weight: 600;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:disabled { background: #2c3035; color: #6c727a; cursor: not-allowed; }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+
+.foot { padding: 12px 24px 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.foot p { margin: 0; }
+@media (max-width: 820px) { .foot { padding: 12px 16px 16px; } }

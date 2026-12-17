@@ -100,8 +100,10 @@ def feature_vector(p) -> np.ndarray:
 
 
 def cos_sim(u: np.ndarray, v: np.ndarray) -> float:
-    """§6.1: cosine similarity, 1 if either norm is 0."""
+    """§6.1: cosine similarity; 1 if both norms are 0, 0 if exactly one is 0."""
     nu, nv = float(np.linalg.norm(u)), float(np.linalg.norm(v))
-    if nu == 0 or nv == 0:
+    if nu == 0 and nv == 0:
         return 1.0
+    if nu == 0 or nv == 0:
+        return 0.0
     return float(np.dot(u, v)) / (nu * nv)

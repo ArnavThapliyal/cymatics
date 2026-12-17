@@ -24,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--mode", choices=["auto", "count"], default="auto")
     ap.add_argument("--count", type=int, default=16)
     ap.add_argument("--sensitivity", type=float, default=0.5)
-    ap.add_argument("--dedup", type=float, default=0.04)
+    ap.add_argument("--dedup", type=float, default=0.02)
     ap.add_argument("--min-gap", type=float, default=0.4)
     ap.add_argument("--max-plates", type=int, default=60)
     ap.add_argument("--preset", default="classic_sand")

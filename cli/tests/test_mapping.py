@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from cymatics.analysis import round2
-from cymatics.mapping import params_from_spectrum
+from cymatics.mapping import cos_sim, params_from_spectrum
 from cymatics.slicing import analyse, moments_count
 
 
@@ -78,6 +78,16 @@ def test_a_b_formula(bass_e, treble_e, b_expected):
     assert a == 1.00
     assert b == expect
     assert b == pytest.approx(b_expected, abs=0.011)
+
+
+def test_cos_sim_zero_norms():
+    z = np.zeros(8)
+    v = np.arange(1, 9, dtype=float)
+    assert cos_sim(z, z) == 1.0  # two silent moments are the same
+    assert cos_sim(z, v) == 0.0  # silence never matches sound
+    assert cos_sim(v, z) == 0.0
+    assert cos_sim(v, v) == pytest.approx(1.0)
+    assert cos_sim(np.eye(8)[0], np.eye(8)[1]) == 0.0
 
 
 def test_silence():

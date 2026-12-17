@@ -39,16 +39,24 @@ def _peaks(env: np.ndarray, sensitivity: float) -> list[int]:
     return out
 
 
-def plates_auto(P, duration, sensitivity=0.5, dedup=0.04, min_gap=0.4, max_plates=60) -> list[Plate]:
+def opening_frame(P) -> int:
+    """§5 step 2: first frame with sum_j P[k][j] >= 1e-6 (skips leading silence); 0 if none."""
+    nz = np.nonzero(np.sum(np.asarray(P, dtype=np.float64), axis=1) >= 1e-6)[0]
+    return int(nz[0]) if nz.size else 0
+
+
+def plates_auto(P, duration, sensitivity=0.5, dedup=0.02, min_gap=0.4, max_plates=60) -> list[Plate]:
     """§5 Mode A: onset peaks -> min-gap -> dedup -> max_plates -> fallback (Mode B, N=8)."""
     P = np.asarray(P, dtype=np.float64)
     env = onset_envelope(P)
-    # 2. peaks (k in 1..K-2) plus the opening candidate k=0 with strength 0
+    # 2. peaks (k in 1..K-2) plus the opening candidate k_open with strength 0
     peaks = _peaks(env, sensitivity)
     # 6. fallback: no real onset peaks (only the opening candidate) -> Mode B, N = 8
     if not peaks:
         return plates_count(P, duration, 8)
-    cands = [(0, 0.0)] + [(k, float(env[k])) for k in peaks]
+    k_open = opening_frame(P)
+    # time order; if k_open coincides with a peak, the peak (stronger) wins via min-gap below
+    cands = sorted([(k_open, 0.0)] + [(k, float(env[k])) for k in peaks], key=lambda c: c[0])
 
     # 3. min-gap (closer and strictly stronger replaces the last kept one)
     kept: list[tuple[int, float]] = []

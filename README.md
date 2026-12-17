@@ -68,7 +68,7 @@ Main options: `--mode auto|count`, `--count`, `--sensitivity`, `--dedup`, `--pre
 
 ```sh
 cd cli && uv run pytest -q          # Python tests
-node --test web/tests/              # web tests (Node ≥ 18)
+node --test web/tests/*.mjs            # web tests (Node ≥ 18)
 python3 spec/golden/make_golden.py  # regenerate the golden test tones
 ```
 

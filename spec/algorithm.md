@@ -13,7 +13,9 @@ except `a, b`, which use `round2` below).
 ## 1. Audio
 1. Decode the file, mix to mono by averaging channels.
 2. Resample to `SR = 22050` Hz (Python: `librosa.load(path, sr=22050, mono=True)`;
-   Web: `OfflineAudioContext(1, ceil(duration*22050), 22050)` render).
+   Web: `decodeAudioData` on an `OfflineAudioContext` whose rate is 22050 (the browser resamples while
+   decoding); if the decoded buffer's rate is not 22050, render it through
+   `OfflineAudioContext(1, ceil(duration*22050), 22050)`. Channel averaging is done manually.)
 3. Peak-normalise: `y = y / max(|y|)` if `max(|y|) > 1e-9`, else leave as is (silence).
 4. `duration = len(y) / SR`.
 
@@ -44,15 +46,16 @@ Groups: `bass = E_0+E_1+E_2` (30–250 Hz), `mid = E_3+E_4+E_5` (250–2000), `t
 
 ### Mode A — auto (default, `--mode auto`)
 Parameters: `sensitivity s ∈ [0,1]` (default 0.5, higher = more plates), `dedup d ∈ [0,1]`
-(default 0.04, higher = more aggressive merging), `min_gap` seconds (default 0.4), `max_plates` (default 60).
+(default 0.02, higher = more aggressive merging), `min_gap` seconds (default 0.4), `max_plates` (default 60).
 1. `W = max(1, round(0.10 * SR / HOP))` (= 4 frames).
    `delta = 0.02 + 0.30 * (1 - s)`.
 2. Candidate frame `k` (1 ≤ k ≤ K-2) is a peak iff
    `env[k] == max(env[k-W .. k+W])` (window clamped to [0, K-1]) AND
    `env[k] >= mean(env[k-3W .. k+3W]) + delta` (window clamped).
    Strength of the candidate = `env[k]`.
-   Opening candidate: always add frame `k = 0` (t = 0) with strength 0 before step 3, so the first section
-   gets a plate (a real onset within `min_gap` of it replaces it, being stronger).
+   Opening candidate: always add frame `k_open` with strength 0 before step 3, so the first section gets a
+   plate (a real onset within `min_gap` of it replaces it, being stronger). `k_open` = the first frame with
+   `sum_j P[k][j] >= 1e-6` (skips leading silence); 0 if there is none.
 3. Min-gap: walk candidates in time order; keep one if its time is ≥ `min_gap` after the last kept one;
    if it is closer and stronger than the last kept, it replaces it (ties keep the earlier).
 4. For each remaining candidate compute its plate params (§6) and its feature vector (§6.1).
@@ -93,7 +96,8 @@ Silence rule: if `sum(p) < 1e-6` → `(m, n, a, b) = (1, 2, 1.00, -1.00)` (featu
 
 ### 6.1 Feature vector (dedup only)
 `v_b = log(1 + E_b / (sum_b E_b + 1e-12) * 1000)` for the 8 bands of `p` (not `ps`).
-`cos_sim(u, v) = u·v / (|u| |v|)`, defined as 1 if either norm is 0.
+`cos_sim(u, v) = u·v / (|u| |v|)`; if both norms are 0 it is 1 (two silent moments are the same),
+if exactly one norm is 0 it is 0 (silence never matches sound).
 
 ## 7. Field
 For a cell rendered at resolution `R` (pixels), pixel centre coordinates
