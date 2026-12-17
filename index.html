@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cymatics</title>
+  <meta name="description" content="Turn any audio file into an aligned sequence of Chladni plate patterns. Runs entirely in your browser.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/jszip.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#controls">Skip to controls</a>
+  <header class="top">
+    <h1>cymatics</h1>
+    <p class="tag">Audio in, Chladni plates out. Nothing leaves your browser.</p>
+  </header>
+
+  <main class="layout">
+    <form id="controls" class="panel" autocomplete="off" onsubmit="return false">
+      <section class="group" aria-labelledby="h-audio">
+        <h2 id="h-audio">Audio</h2>
+        <label id="drop" class="drop" for="file" tabindex="-1">
+          <input id="file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav,audio/*">
+          <span class="drop-main">Choose a file</span>
+          <span class="drop-sub">or drop an .mp3 / .wav here</span>
+        </label>
+        <p id="file-name" class="muted" aria-live="polite">No file loaded.</p>
+      </section>
+
+      <section class="group" aria-labelledby="h-slice">
+        <h2 id="h-slice">Slicing</h2>
+        <div class="seg" role="radiogroup" aria-label="Mode">
+          <input type="radio" name="mode" id="mode-auto" value="auto" checked><label for="mode-auto">Auto</label>
+          <input type="radio" name="mode" id="mode-count" value="count"><label for="mode-count">Count</label>
+        </div>
+        <div id="auto-opts">
+          <div class="field">
+            <label for="sensitivity">Sensitivity <output id="sensitivity-out" for="sensitivity"></output></label>
+            <input id="sensitivity" type="range" min="0" max="1" step="0.05" value="0.5">
+          </div>
+          <div class="field">
+            <label for="dedup">Merge similar <output id="dedup-out" for="dedup"></output></label>
+            <input id="dedup" type="range" min="0" max="0.3" step="0.01" value="0.02">
+          </div>
+        </div>
+        <div id="count-opts" hidden>
+          <div class="field">
+            <label for="count">Plates <output id="count-out" for="count"></output></label>
+            <input id="count" type="range" min="8" max="60" step="1" value="16">
+          </div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-style">
+        <h2 id="h-style">Style</h2>
+        <div class="presets" role="radiogroup" aria-label="Preset">
+          <input type="radio" name="preset" id="p-classic_sand" value="classic_sand" checked>
+          <label for="p-classic_sand"><span class="sw" style="background:#E8D9B0"></span>Classic Sand</label>
+          <input type="radio" name="preset" id="p-obsidian_ink" value="obsidian_ink">
+          <label for="p-obsidian_ink"><span class="sw" style="background:#111111"></span>Obsidian Ink</label>
+          <input type="radio" name="preset" id="p-neon_resonance" value="neon_resonance">
+          <label for="p-neon_resonance"><span class="sw" style="background:#00F0FF"></span>Neon Resonance</label>
+        </div>
+        <div class="field row">
+          <label for="color">Color</label>
+          <input id="color" type="color" value="#e8d9b0">
+        </div>
+        <div class="field">
+          <label for="grain">Grain <output id="grain-out" for="grain"></output></label>
+          <input id="grain" type="range" min="0" max="1" step="0.05" value="0.7">
+        </div>
+        <div class="field">
+          <label for="thickness">Line thickness <output id="thickness-out" for="thickness"></output></label>
+          <input id="thickness" type="range" min="0.25" max="8" step="0.25" value="1.5">
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="h-layout">
+        <h2 id="h-layout">Layout</h2>
+        <div class="seg" role="radiogroup" aria-label="Layout">
+          <input type="radio" name="layout" id="layout-strip" value="strip"><label for="layout-strip">Strip</label>
+          <input type="radio" name="layout" id="layout-grid" value="grid" checked><label for="layout-grid">Grid</label>
+        </div>
+        <div class="field" id="cols-field">
+          <label for="cols">Columns <output id="cols-out" for="cols"></output></label>
+          <input id="cols" type="range" min="2" max="12" step="1" value="6">
+        </div>
+        <div class="field">
+          <label for="cell">Cell size <output id="cell-out" for="cell"></output></label>
+          <input id="cell" type="range" min="128" max="1024" step="32" value="512">
+        </div>
+        <div class="field">
+          <label for="gap">Gap <output id="gap-out" for="gap"></output></label>
+          <input id="gap" type="range" min="0" max="128" step="4" value="32">
+        </div>
+        <div class="field">
+          <label for="padding">Padding <output id="padding-out" for="padding"></output></label>
+          <input id="padding" type="range" min="0" max="256" step="8" value="64">
+        </div>
+      </section>
+    </form>
+
+    <section class="stage" aria-labelledby="h-preview">
+      <h2 id="h-preview" class="sr-only">Preview</h2>
+      <div class="stage-bar">
+        <p id="status" class="status" role="status" aria-live="polite">Load an audio file to begin.</p>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <div class="seg seg-sm" role="radiogroup" aria-label="Preview background">
+          <input type="radio" name="previewbg" id="bg-dark" value="dark" checked><label for="bg-dark">Dark</label>
+          <input type="radio" name="previewbg" id="bg-light" value="light"><label for="bg-light">Light</label>
+        </div>
+      </div>
+      <div id="warning" class="warning" role="alert" hidden>
+        <p id="warning-text"></p>
+        <button type="button" id="to-grid" class="btn small">Switch to grid</button>
+      </div>
+      <div class="preview" id="preview-wrap">
+        <canvas id="preview" width="0" height="0" aria-label="Contact sheet preview"></canvas>
+        <p id="empty" class="empty">Your plates will appear here.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="dl-png" class="btn" disabled>Download sheet PNG</button>
+        <button type="button" id="dl-svg" class="btn" disabled>Download sheet SVG</button>
+        <button type="button" id="dl-zip" class="btn" disabled>Download all frames (.zip)</button>
+      </div>
+      <p id="meta" class="muted"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>cymatics is free software under the
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a>.
+      <a href="#" id="source-link">Source code</a>.
+      Bundles <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT).</p>
+  </footer>
+</body>
+</html>
