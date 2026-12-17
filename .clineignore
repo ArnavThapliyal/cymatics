@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+.venv/
+node_modules/
+target/
+dist/
+build/
+logs/

@@ -1,0 +1,29 @@
+[project]
+name = "cymatics"
+version = "0.1.0"
+description = "Turn audio into aligned Chladni plate (cymatics) patterns: PNG + SVG"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "ArnavThapliyal" }]
+requires-python = ">=3.11"
+dependencies = [
+    "librosa>=0.11.0",
+    "numpy>=2.4.6",
+    "pillow>=13.0.0",
+    "scikit-image>=0.26.0",
+    "scipy>=1.17.1",
+    "soundfile>=0.14.0",
+    "svgwrite>=1.4.3",
+]
+
+[project.scripts]
+cymatics = "cymatics.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,21 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# secrets: never commit (keep .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# logs and local data
+logs/
+*.log
+tmp/
+.tmp/
