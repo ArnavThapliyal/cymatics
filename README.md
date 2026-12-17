@@ -31,10 +31,10 @@ and the bass-versus-treble balance sets the mix `a, b`. The full algorithm is in
 
 ## Demo
 
-How it works, in 40 seconds: choose a song, pick a style, choose how many plates and the layout, then download.
+How it works, in 45 seconds: choose a song, pick a style, set the space between plates, choose how many plates and the layout, then download.
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Walkthrough: choosing an audio file, switching styles, choosing the number of plates, strip and grid layouts, and downloading" width="900"></a>
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Walkthrough: choosing an audio file, switching styles, adjusting the space between plates, choosing the number of plates, grid layout, and downloading" width="900"></a>
 </p>
 
 <p align="center"><a href="docs/demo.mp4">Watch the full-quality video (MP4)</a> · <a href="https://arnavthapliyal.github.io/cymatics/">Try it yourself</a></p>
