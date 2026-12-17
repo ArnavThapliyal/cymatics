@@ -32,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--grain", type=float, default=None)
     ap.add_argument("--thickness", type=float, default=None)
     ap.add_argument("--glow", type=float, default=None)
-    ap.add_argument("--layout", choices=["strip", "grid"], default="grid")
+    ap.add_argument("--layout", choices=["strip", "grid"], default="strip")
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--cell", type=int, default=512)
     ap.add_argument("--gap", type=int, default=32)

@@ -48,7 +48,8 @@ How it works, in 40 seconds: choose a song, pick a style, choose how many plates
   *Neon Resonance* (cyan glow). You can change the color, grain/density and line thickness.
 - **Transparent exports**: no background, text, timestamps or borders in the artwork.
 - **Vector SVG** (marching squares, optional grain filter) and **high-res PNG** with particle grain.
-- **Strict layout**: a horizontal strip or a grid with N columns. Every plate sits in an identical `cell × cell`
+- **Strict layout**: plates one after another in a strip (default), or a grid with N columns (1 column = vertical).
+  The space between plates is adjustable (0 = touching). Every plate sits in an identical `cell × cell`
   square at `(padding + col·(cell+gap), padding + row·(cell+gap))` and is never cropped.
 
 ## Web app
@@ -75,8 +76,8 @@ Needs Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/).
 ```sh
 cd cli
 uv sync
-uv run cymatics song.mp3                                   # auto mode, grid of 6 columns, PNG + SVG
-uv run cymatics song.mp3 --mode count --count 24 --layout strip --preset neon_resonance
+uv run cymatics song.mp3                                   # auto mode, plates in one row, PNG + SVG
+uv run cymatics song.mp3 --mode count --count 24 --layout grid --cols 6 --gap 0 --preset neon_resonance
 uv run cymatics song.wav --preset obsidian_ink --thickness 3 --grain 0 --format svg --out out/
 uv run cymatics --help
 ```

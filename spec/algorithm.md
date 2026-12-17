@@ -161,7 +161,7 @@ Background: fully transparent (alpha 0). Never draw anything else (no text, bord
    No `<rect>`, no `<text>`, no background.
 
 ## 11. Layout (sheet)
-Inputs: plate count `N`, `layout ∈ {strip, grid}`, `cols` (grid only, default 6), `cell` (default 512),
+Inputs: plate count `N`, `layout ∈ {strip, grid}` (default strip: plates one after another), `cols` (grid only, default 6), `cell` (default 512),
 `gap` (default 32), `padding` (default 64).
 - strip: `C = N`, `Rw = 1`. grid: `C = min(cols, N)`, `Rw = ceil(N / cols)`.
 - `W = 2*padding + C*cell + (C-1)*gap`, `H = 2*padding + Rw*cell + (Rw-1)*gap`.

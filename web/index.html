@@ -80,20 +80,20 @@
       <section class="group" aria-labelledby="h-layout">
         <h2 id="h-layout">Layout</h2>
         <div class="seg" role="radiogroup" aria-label="Layout">
-          <input type="radio" name="layout" id="layout-strip" value="strip"><label for="layout-strip">Strip</label>
-          <input type="radio" name="layout" id="layout-grid" value="grid" checked><label for="layout-grid">Grid</label>
+          <input type="radio" name="layout" id="layout-strip" value="strip" checked><label for="layout-strip">Strip</label>
+          <input type="radio" name="layout" id="layout-grid" value="grid"><label for="layout-grid">Grid</label>
+        </div>
+        <div class="field">
+          <label for="gap">Space between plates <output id="gap-out" for="gap"></output></label>
+          <input id="gap" type="range" min="0" max="512" step="2" value="32">
         </div>
         <div class="field" id="cols-field">
-          <label for="cols">Columns <output id="cols-out" for="cols"></output></label>
-          <input id="cols" type="range" min="2" max="12" step="1" value="6">
+          <label for="cols">Columns (1 = vertical) <output id="cols-out" for="cols"></output></label>
+          <input id="cols" type="range" min="1" max="12" step="1" value="6">
         </div>
         <div class="field">
           <label for="cell">Cell size <output id="cell-out" for="cell"></output></label>
           <input id="cell" type="range" min="128" max="1024" step="32" value="512">
-        </div>
-        <div class="field">
-          <label for="gap">Gap <output id="gap-out" for="gap"></output></label>
-          <input id="gap" type="range" min="0" max="128" step="4" value="32">
         </div>
         <div class="field">
           <label for="padding">Padding <output id="padding-out" for="padding"></output></label>
