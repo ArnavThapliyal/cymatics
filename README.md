@@ -3,6 +3,8 @@
 Turn any song (`.mp3` / `.wav`) into a clean, aligned sequence of **Chladni plate patterns**: the
 sand figures that form on a vibrating plate. Each plate stands for one musical moment.
 
+**Try it in your browser:** https://arnavthapliyal.github.io/cymatics/
+
 Each plate is the nodal set of the 2D standing-wave equation:
 
 ```
@@ -44,7 +46,13 @@ No build step. Serve the folder and open it:
 python3 -m http.server -d web 8000   # then open http://localhost:8000
 ```
 
-Deploy: point GitHub Pages at the `/web` folder (or copy it to a `gh-pages` branch).
+Live at https://arnavthapliyal.github.io/cymatics/, served from the `gh-pages` branch (the contents of `web/`).
+To redeploy after changing `web/`:
+
+```sh
+git push origin "$(git subtree split --prefix web main)":gh-pages --force
+```
+
 The audio is decoded in your browser and never leaves your machine.
 
 ## CLI
