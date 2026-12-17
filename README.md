@@ -3,7 +3,15 @@
 Turn any song (`.mp3` / `.wav`) into a clean, aligned sequence of **Chladni plate patterns**: the
 sand figures that form on a vibrating plate. Each plate stands for one musical moment.
 
-**Try it in your browser:** https://arnavthapliyal.github.io/cymatics/
+<h2 align="center">
+  <a href="https://arnavthapliyal.github.io/cymatics/">▶ Open the web app: arnavthapliyal.github.io/cymatics</a>
+</h2>
+
+<p align="center">
+  <a href="https://arnavthapliyal.github.io/cymatics/"><img alt="Open the web app" src="https://img.shields.io/badge/Try_it_now-in_your_browser-E8D9B0?style=for-the-badge&labelColor=111111"></a>
+</p>
+
+<p align="center">Free, nothing to install, and your audio never leaves your computer.</p>
 
 Each plate is the nodal set of the 2D standing-wave equation:
 
@@ -23,8 +31,13 @@ and the bass-versus-treble balance sets the mix `a, b`. The full algorithm is in
 
 ## Demo
 
-<!-- DEMO VIDEO: replace with your video embed / link -->
-> _Demo video coming soon._
+How it works, in 40 seconds: choose a song, pick a style, choose how many plates and the layout, then download.
+
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Walkthrough: choosing an audio file, switching styles, choosing the number of plates, strip and grid layouts, and downloading" width="900"></a>
+</p>
+
+<p align="center"><a href="docs/demo.mp4">Watch the full-quality video (MP4)</a> · <a href="https://arnavthapliyal.github.io/cymatics/">Try it yourself</a></p>
 
 ## Features
 
