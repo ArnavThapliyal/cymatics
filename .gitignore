@@ -35,3 +35,8 @@ out/
 cli/out/
 cymatics_out/
 web/_local_test/
+
+# local agent/orchestration files (not published)
+.swarm/
+AGENTS.md
+CLAUDE.md
